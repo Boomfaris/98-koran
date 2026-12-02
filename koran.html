@@ -1,0 +1,1292 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tes Sandi Angka 98 - Psikotes Kecepatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        tealbase: '#00796b',
+                        tealdark: '#005a4e',
+                        tealdeep: '#00463d',
+                        tealcard: '#006357',
+                        goldaccent: '#fde047',
+                        orangeerr: '#fb923c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Mencegah double-tap zoom dan seleksi teks saat menekan keypad dengan cepat */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input {
+            user-select: auto;
+            -webkit-user-select: auto;
+        }
+        body {
+            background-color: #004d40;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        /* Animasi kilat umpan balik kotak jawaban */
+        @keyframes pulseCorrect {
+            0% { background-color: rgba(253, 224, 71, 0.38); border-color: #fde047; transform: scale(1.06); }
+            100% { background-color: #00463d; border-color: #fde047; transform: scale(1); }
+        }
+        @keyframes pulseWrong {
+            0% { background-color: rgba(251, 146, 60, 0.42); border-color: #fb923c; transform: translateX(-5px); }
+            25% { transform: translateX(5px); }
+            50% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { background-color: #00463d; border-color: #fde047; transform: translateX(0); }
+        }
+        .flash-correct {
+            animation: pulseCorrect 0.2s ease-out;
+        }
+        .flash-wrong {
+            animation: pulseWrong 0.24s ease-out;
+        }
+        /* Efek tekan tombol numpad */
+        .numpad-btn {
+            transition: transform 0.06s ease, background-color 0.1s ease, border-color 0.1s ease;
+            touch-action: manipulation;
+        }
+        .numpad-btn:active, .numpad-btn.active-key {
+            transform: scale(0.93);
+            background-color: #fde047;
+            color: #003b33;
+            border-color: #fef08a;
+        }
+        /* Scrollbar halus untuk daftar riwayat */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #004d40;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00897b;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 font-sans antialiased">
+
+    <!-- Kontainer Utama Bergaya Aplikasi Mobile Emerald Teal -->
+    <main class="w-full max-w-[430px] bg-[#00796b] sm:border sm:border-teal-300/25 sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col justify-between min-h-screen sm:min-h-[700px] relative">
+
+        <!-- ========================================================= -->
+        <!-- 1. LAYAR AWAL (SETUP)                                     -->
+        <!-- ========================================================= -->
+        <section id="screen-setup" class="flex flex-col justify-between flex-1">
+            <!-- Top App Bar -->
+            <div class="bg-[#005a4e] px-5 py-4 flex items-center justify-between border-b border-teal-300/15 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#fde047] text-[#003b33] flex items-center justify-center font-extrabold text-lg shadow">
+                        Σ
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-white leading-tight">Tes Sandi Angka 98 </h1>
+                        <p class="text-[11px] text-teal-100/80">Psikotes Kecepatan & Ketelitian</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openHistoryScreen()"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00463d] hover:bg-[#003a32] border border-teal-300/25 text-xs font-semibold text-[#fde047] transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                    </svg>
+                    <span>Statistik</span>
+                </button>
+            </div>
+
+            <!-- Isi Pengaturan -->
+            <div class="p-5 flex-1 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <!-- Pilihan Durasi Menit -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-teal-100/90 mb-2">
+                            Patokan Waktu (Menit)
+                        </label>
+                        <div class="grid grid-cols-4 gap-2 mb-2.5">
+                            <button type="button" onclick="selectDuration(1)" data-min="1" class="dur-btn py-2.5 rounded-xl bg-[#005a4e] border border-teal-300/25 text-sm font-semibold text-white hover:border-[#fde047]/60 transition cursor-pointer">
+                                1 Mnt
+                            </button>
+                            <button type="button" onclick="selectDuration(3)" data-min="3" class="dur-btn py-2.5 rounded-xl bg-[#005a4e] border border-teal-300/25 text-sm font-semibold text-white hover:border-[#fde047]/60 transition cursor-pointer">
+                                3 Mnt
+                            </button>
+                            <button type="button" onclick="selectDuration(5)" data-min="5" class="dur-btn py-2.5 rounded-xl bg-[#005a4e] border border-teal-300/25 text-sm font-semibold text-white hover:border-[#fde047]/60 transition cursor-pointer">
+                                5 Mnt
+                            </button>
+                            <button type="button" onclick="selectDuration(10)" data-min="10" class="dur-btn py-2.5 rounded-xl bg-[#fde047] border-2 border-[#fde047] text-sm font-extrabold text-[#003b33] shadow transition cursor-pointer">
+                                10 Mnt
+                            </button>
+                        </div>
+                        <!-- Input Menit Bebas -->
+                        <div class="flex items-center gap-2 bg-[#005a4e] border border-teal-300/25 rounded-xl px-3.5 py-2">
+                            <span class="text-xs text-teal-100 whitespace-nowrap">Atau menit bebas:</span>
+                            <input type="number" id="custom-minutes" min="1" max="120" value="10" oninput="handleCustomMinuteInput(this.value)"
+                                class="w-full bg-transparent text-right font-mono font-bold text-[#fde047] text-base focus:outline-none" placeholder="10">
+                            <span class="text-xs font-medium text-teal-100/80">menit</span>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Mode Kunci Sandi -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-teal-100/90">
+                                Susunan Kunci Sandi
+                            </label>
+                            <button type="button" id="btn-reshuffle-preview" onclick="reshufflePreview()" class="hidden text-[11px] font-semibold text-[#fde047] hover:underline flex items-center gap-1 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Acak Ulang Pratinjau
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                            <button type="button" id="btn-mode-standard" onclick="setKeyMode('standard')"
+                                class="p-3 rounded-xl border-2 border-[#fde047] bg-[#00463d] text-left transition cursor-pointer shadow">
+                                <div class="text-xs font-extrabold text-[#fde047]">Kunci Standar</div>
+                                <div class="text-[11px] text-teal-100/80 mt-0.5">Urutan simbol tetap</div>
+                            </button>
+                            <button type="button" id="btn-mode-random" onclick="setKeyMode('random')"
+                                class="p-3 rounded-xl border border-teal-300/25 bg-[#005a4e] text-left transition cursor-pointer">
+                                <div class="text-xs font-bold text-white">Acak Tiap Sesi</div>
+                                <div class="text-[11px] text-teal-100/80 mt-0.5">Posisi simbol diacak</div>
+                            </button>
+                        </div>
+
+                        <!-- Pratinjau Tabel Kunci Aktif di Layar Awal -->
+                        <div class="bg-[#00463d] border border-teal-300/20 rounded-xl p-2">
+                            <div id="setup-cipher-preview" class="grid grid-cols-10 gap-0.5 text-center">
+                                <!-- Diisi JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Singkat Aturan -->
+                    <div class="bg-[#005a4e]/90 border border-teal-300/20 rounded-2xl p-3.5 space-y-1.5 text-xs text-teal-50">
+                        <div class="flex items-center gap-2 font-bold text-[#fde047]">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Aturan Pengerjaan Cepat:</span>
+                        </div>
+                        <ul class="space-y-1 text-teal-100/90 pl-1 text-[11.5px] leading-relaxed">
+                            <li>• Ubah dua simbol menjadi angka sesuai tabel kunci di atas soal, lalu jumlahkan.</li>
+                            <li>• <strong class="text-white">Ambil digit terakhir (satuan) saja!</strong> Contoh: <span class="font-mono text-[#fde047] font-bold">9 + 7 = 16</span> → tekan <strong class="text-white">6</strong>.</li>
+                            <li>• Tekan 1 angka langsung otomatis lanjut ke soal berikutnya.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tombol Mulai -->
+                <div class="mt-5">
+                    <button type="button" onclick="startTest()"
+                        class="w-full py-4 rounded-2xl bg-[#fde047] hover:bg-yellow-300 active:scale-[0.98] text-[#003b33] font-extrabold text-base tracking-wide shadow-lg shadow-black/20 transition cursor-pointer">
+                        MULAI TES SEKARANG
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. LAYAR TES (TEMA HIJAU EMERALD & KUNING)                -->
+        <!-- ========================================================= -->
+        <section id="screen-test" class="hidden flex-col justify-between flex-1">
+            <!-- Header Atas Tes -->
+            <div class="bg-[#005a4e] px-4 py-3 flex items-center justify-between border-b border-teal-300/15">
+                <div class="flex items-center gap-2">
+                    <span id="test-mode-badge" class="px-2.5 py-1 rounded-lg bg-[#00463d] border border-teal-300/25 text-[11px] font-bold text-[#fde047]">
+                        Kunci Standar
+                    </span>
+                </div>
+                <!-- Timer Digital -->
+                <div class="font-mono text-xl sm:text-2xl font-extrabold text-[#fde047] tracking-wider">
+                    <span id="timer-display">10:00</span>
+                </div>
+                <!-- Tombol Selesai -->
+                <button type="button" onclick="confirmStopTest()"
+                    class="px-3 py-1.5 rounded-xl bg-[#00463d] hover:bg-[#fb923c] hover:text-[#003b33] text-white text-xs font-bold border border-teal-300/25 transition cursor-pointer">
+                    Selesai
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                <!-- Status Soal & Tabel Kunci -->
+                <div>
+                    <div class="text-center mb-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-teal-100">
+                        <span id="question-counter">Soal ke-1</span>
+                        <span class="text-teal-300/40">•</span>
+                        <span>Terjawab: <strong id="answered-count" class="text-[#fde047] font-mono">0</strong></span>
+                        <span class="text-teal-300/40">•</span>
+                        <span>Benar: <strong id="live-correct-count" class="text-white font-mono">0</strong></span>
+                    </div>
+
+                    <!-- Baris Kunci Sandi (Legend 10 Kolom: Simbol Kuning + Angka 0-9 Putih) -->
+                    <div id="cipher-legend" class="grid grid-cols-10 gap-0.5 sm:gap-1 bg-[#00463d] border border-teal-300/25 rounded-xl p-1.5 sm:p-2 shadow-md">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Area Tengah: Soal Simbol & Kotak Jawaban -->
+                <div class="my-auto py-4 flex flex-col items-center justify-center">
+                    <div class="flex items-center justify-center gap-3 sm:gap-4 text-4xl sm:text-[46px] font-bold tracking-tight mb-5">
+                        <span id="sym-a" class="text-white leading-none drop-shadow">Σ</span>
+                        <span class="text-[#fde047] leading-none font-extrabold">+</span>
+                        <span id="sym-b" class="text-white leading-none drop-shadow">α</span>
+                        <span class="text-white leading-none">=</span>
+                    </div>
+
+                    <!-- Kotak Jawaban dengan Border Kuning Cerah -->
+                    <div id="answer-box"
+                        class="w-24 h-16 sm:w-28 sm:h-[70px] rounded-2xl border-2 border-[#fde047] bg-[#00463d] flex items-center justify-center shadow-lg transition-colors">
+                        <span id="answer-digit" class="font-mono text-3xl sm:text-4xl font-extrabold text-white"></span>
+                    </div>
+                </div>
+
+                <!-- Bagian Bawah: Keypad Angka 3x4 -->
+                <div class="pb-1">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-[330px] mx-auto">
+                        <button type="button" data-key="7" onclick="handleDigitInput(7)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">7</button>
+                        <button type="button" data-key="8" onclick="handleDigitInput(8)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">8</button>
+                        <button type="button" data-key="9" onclick="handleDigitInput(9)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">9</button>
+
+                        <button type="button" data-key="4" onclick="handleDigitInput(4)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">4</button>
+                        <button type="button" data-key="5" onclick="handleDigitInput(5)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">5</button>
+                        <button type="button" data-key="6" onclick="handleDigitInput(6)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">6</button>
+
+                        <button type="button" data-key="1" onclick="handleDigitInput(1)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">1</button>
+                        <button type="button" data-key="2" onclick="handleDigitInput(2)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">2</button>
+                        <button type="button" data-key="3" onclick="handleDigitInput(3)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">3</button>
+
+                        <div></div>
+                        <button type="button" data-key="0" onclick="handleDigitInput(0)" class="numpad-btn h-14 sm:h-[60px] rounded-2xl bg-[#005a4e] hover:bg-[#004d40] text-white text-2xl font-bold shadow-md border border-teal-300/25 flex items-center justify-center cursor-pointer">0</button>
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. LAYAR STATISTIK & GRAFIK (SESUAI REFERENSI GAMBAR)     -->
+        <!-- ========================================================= -->
+        <section id="screen-result" class="hidden flex-col justify-between flex-1 bg-[#00796b]">
+            <!-- Top App Bar Persis Seperti Gambar -->
+            <div class="bg-[#005a4e] px-4 py-3.5 flex items-center justify-between border-b border-teal-300/15 shadow-sm">
+                <div class="flex items-center gap-3.5">
+                    <button type="button" onclick="backToSetup()" title="Kembali"
+                        class="p-1.5 rounded-xl hover:bg-white/10 text-white transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </button>
+                    <h2 class="text-lg font-semibold text-white tracking-tight">Grafik (Penjumlahan)</h2>
+                </div>
+                <button type="button" onclick="openHistoryScreen()"
+                    class="text-xs font-semibold text-[#fde047] bg-[#00463d] px-2.5 py-1.5 rounded-lg border border-teal-300/20 hover:bg-[#003a32] transition cursor-pointer">
+                    Riwayat
+                </button>
+            </div>
+
+            <!-- Konten Grafik & Analisis Psikotes -->
+            <div class="px-4 py-3 flex-1 flex flex-col justify-between overflow-y-auto">
+                <div>
+                    <!-- Timestamp Sesi -->
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="stat-timestamp" class="font-mono text-xs sm:text-[13px] text-white/95">
+                            2026-12-02 08:51:00
+                        </span>
+                        <span id="stat-key-mode" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#005a4e] text-[#fde047]">
+                            Kunci Standar
+                        </span>
+                    </div>
+
+                    <!-- Area Canvas Grafik Garis -->
+                    <div class="relative w-full h-[250px] sm:h-[270px] select-none" id="chart-container">
+                        <canvas id="performance-chart" class="w-full h-full block"></canvas>
+                        <!-- Tooltip Interaktif saat Titik Grafik Disentuh/Diklik -->
+                        <div id="chart-tooltip" class="hidden pointer-events-none absolute z-10 bg-[#003b33]/95 border border-[#fde047] text-white text-[11px] rounded-lg px-2.5 py-1.5 shadow-lg">
+                        </div>
+                    </div>
+
+                    <!-- Legenda Grafik (Benar Kuning & Salah Oranye) -->
+                    <div class="flex items-center gap-5 mt-2 mb-3.5 px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#fde047] inline-block shadow-sm"></span>
+                            <span class="text-xs sm:text-sm font-medium text-white">Benar</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#fb923c] inline-block shadow-sm"></span>
+                            <span class="text-xs sm:text-sm font-medium text-white">Salah</span>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Metrik Psikotes (Format Sesuai Referensi Gambar) -->
+                    <div class="space-y-1 text-[13px] sm:text-sm text-white/95 font-normal leading-snug px-1">
+                        <div>
+                            Total benar : <strong id="stat-total-correct" class="font-bold text-white">0</strong>
+                            <span class="mx-1.5 text-white/60">|</span>
+                            Total Salah : <strong id="stat-total-wrong" class="font-bold text-white">0</strong>
+                        </div>
+                        <div>
+                            Waktu : <span id="stat-duration-text" class="font-medium">10 menit</span>
+                        </div>
+                        <div>
+                            Waktu per segmen : <span id="stat-segment-sec" class="font-medium">15 detik</span>
+                        </div>
+                        <div>
+                            Kecepatan : <span id="stat-speed" class="font-semibold text-[#fde047]">0.0</span> <span id="stat-speed-label" class="text-white/90">(Sedang)</span>
+                        </div>
+                        <div>
+                            Ketelitian : <span id="stat-precision" class="font-semibold text-[#fde047]">0.0</span> <span id="stat-precision-label" class="text-white/90">(Sedang)</span>
+                        </div>
+                        <div>
+                            Kestabilan : <span id="stat-stability" class="font-semibold text-[#fde047]">0.0</span> <span id="stat-stability-label" class="text-white/90">(Sedang)</span>
+                        </div>
+                        <div>
+                            Ketahanan : <span id="stat-endurance" class="font-semibold text-[#fde047]">0.0</span> <span id="stat-endurance-label" class="text-white/90">(Sedang)</span>
+                        </div>
+                        <div class="pt-0.5 font-semibold text-white">
+                            Agregat : <span id="stat-aggregate" class="text-[#fde047] font-bold">0.00</span>
+                            <span class="mx-1.5 text-white/60">|</span>
+                            Akurasi : <span id="stat-accuracy" class="text-[#fde047] font-bold">0.00</span>%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Bawah -->
+                <div class="mt-4 pt-2 space-y-2">
+                    <button type="button" onclick="restartSameSettings()"
+                        class="w-full py-3.5 rounded-2xl bg-[#fde047] hover:bg-yellow-300 active:scale-[0.98] text-[#003b33] font-extrabold text-sm tracking-wide shadow-lg transition cursor-pointer">
+                        ULANGI TES (PENGATURAN SAMA)
+                    </button>
+                    <button type="button" onclick="backToSetup()"
+                        class="w-full py-2.5 rounded-2xl bg-[#005a4e] hover:bg-[#00463d] border border-teal-300/25 text-white font-semibold text-xs tracking-wide transition cursor-pointer">
+                        KEMBALI KE PENGATURAN
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. LAYAR RIWAYAT STATISTIK (HISTORY LIST)                 -->
+        <!-- ========================================================= -->
+        <section id="screen-history" class="hidden flex-col justify-between flex-1 bg-[#00796b]">
+            <div class="bg-[#005a4e] px-4 py-3.5 flex items-center justify-between border-b border-teal-300/15 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="backToSetup()"
+                        class="p-1.5 rounded-xl hover:bg-white/10 text-white transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </button>
+                    <h2 class="text-lg font-semibold text-white">Riwayat Statistik</h2>
+                </div>
+                <button type="button" onclick="confirmClearHistory()"
+                    class="text-xs font-semibold text-[#fb923c] hover:underline cursor-pointer">
+                    Hapus Semua
+                </button>
+            </div>
+
+            <div id="history-list-container" class="p-4 flex-1 overflow-y-auto space-y-2.5">
+                <!-- Diisi via JavaScript -->
+            </div>
+
+            <div class="p-4 border-t border-teal-300/15 bg-[#00695c]">
+                <button type="button" onclick="backToSetup()"
+                    class="w-full py-3 rounded-2xl bg-[#fde047] text-[#003b33] font-extrabold text-sm shadow transition cursor-pointer">
+                    MULAI SESI BARU
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI confirm())             -->
+        <!-- ========================================================= -->
+        <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="w-full max-w-[330px] bg-[#005a4e] border border-teal-300/30 rounded-2xl p-5 shadow-2xl text-white">
+                <h3 id="modal-title" class="text-base font-bold text-[#fde047]">Konfirmasi</h3>
+                <p id="modal-message" class="text-xs sm:text-sm text-teal-50 mt-2 leading-relaxed">
+                    Apakah Anda yakin?
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 mt-5">
+                    <button type="button" onclick="closeModal()"
+                        class="py-2.5 rounded-xl bg-[#00463d] hover:bg-[#003830] text-white text-xs font-bold border border-teal-300/20 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" id="modal-confirm-btn"
+                        class="py-2.5 rounded-xl bg-[#fde047] hover:bg-yellow-300 text-[#003b33] text-xs font-extrabold transition cursor-pointer">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * KONFIGURASI & STATE APLIKASI TES SANDI ANGKA
+         * ============================================================================
+         */
+        const STANDARD_SYMBOLS = ['Σ', 'δ', 'γ', 'α', 'φ', 'π', 'λ', 'β', 'ψ', 'Ω'];
+        const STORAGE_KEY = 'tes_sandi_angka_history_v1';
+
+        const state = {
+            durationMinutes: 10,
+            keyMode: 'standard', // 'standard' | 'random'
+            activeSymbols: [...STANDARD_SYMBOLS], // indeks 0..9 mewakili angka 0..9
+            symbolToDigit: {},
+
+            // State Sesi Berjalan
+            isRunning: false,
+            totalDurationSec: 600,
+            remainingSec: 600,
+            startTimeMs: 0,
+            timerInterval: null,
+
+            // Soal & Jawaban
+            currentQuestionNum: 1,
+            symA: '',
+            symB: '',
+            expectedAnswer: 0,
+            answeredCount: 0,
+            correctCount: 0,
+            wrongCount: 0,
+
+            // Data Segmen Waktu untuk Grafik
+            segmentSec: 15,
+            segments: [], // Array of { index, correct, wrong }
+
+            // Data Sesi yang Sedang Ditampilkan di Layar Statistik
+            viewedSession: null,
+            chartPointsCache: []
+        };
+
+        /**
+         * Inisialisasi awal saat halaman selesai dimuat
+         */
+        window.onload = function () {
+            buildCipherMap(state.activeSymbols);
+            renderCipherTable('setup-cipher-preview');
+            updateDurationButtonsUI(state.durationMinutes);
+            setupChartInteraction();
+        };
+
+        /**
+         * ============================================================================
+         * LOGIKA KUNCI SANDI & PENGACAKAN (FISHER-YATES SHUFFLE)
+         * ============================================================================
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildCipherMap(symbolsArray) {
+            state.activeSymbols = [...symbolsArray];
+            state.symbolToDigit = {};
+            state.activeSymbols.forEach((sym, digit) => {
+                state.symbolToDigit[sym] = digit;
+            });
+        }
+
+        function setKeyMode(mode) {
+            state.keyMode = mode;
+            const btnStd = document.getElementById('btn-mode-standard');
+            const btnRnd = document.getElementById('btn-mode-random');
+            const btnReshuffle = document.getElementById('btn-reshuffle-preview');
+
+            if (mode === 'standard') {
+                btnStd.className = 'p-3 rounded-xl border-2 border-[#fde047] bg-[#00463d] text-left transition cursor-pointer shadow';
+                btnStd.querySelector('div:first-child').className = 'text-xs font-extrabold text-[#fde047]';
+
+                btnRnd.className = 'p-3 rounded-xl border border-teal-300/25 bg-[#005a4e] text-left transition cursor-pointer';
+                btnRnd.querySelector('div:first-child').className = 'text-xs font-bold text-white';
+
+                btnReshuffle.classList.add('hidden');
+                buildCipherMap(STANDARD_SYMBOLS);
+            } else {
+                btnRnd.className = 'p-3 rounded-xl border-2 border-[#fde047] bg-[#00463d] text-left transition cursor-pointer shadow';
+                btnRnd.querySelector('div:first-child').className = 'text-xs font-extrabold text-[#fde047]';
+
+                btnStd.className = 'p-3 rounded-xl border border-teal-300/25 bg-[#005a4e] text-left transition cursor-pointer';
+                btnStd.querySelector('div:first-child').className = 'text-xs font-bold text-white';
+
+                btnReshuffle.classList.remove('hidden');
+                buildCipherMap(shuffleArray(STANDARD_SYMBOLS));
+            }
+            renderCipherTable('setup-cipher-preview');
+        }
+
+        function reshufflePreview() {
+            if (state.keyMode === 'random') {
+                buildCipherMap(shuffleArray(STANDARD_SYMBOLS));
+                renderCipherTable('setup-cipher-preview');
+            }
+        }
+
+        function renderCipherTable(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            let html = '';
+            for (let digit = 0; digit < 10; digit++) {
+                const sym = state.activeSymbols[digit];
+                html += `
+                    <div class="flex flex-col items-center justify-center py-1 rounded-lg bg-[#005a4e]/70 border border-teal-300/15">
+                        <span class="text-sm sm:text-base font-bold text-[#fde047] leading-tight">${sym}</span>
+                        <span class="font-mono text-xs sm:text-sm font-bold text-white mt-0.5">${digit}</span>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        /**
+         * ============================================================================
+         * PENGATURAN DURASI WAKTU
+         * ============================================================================
+         */
+        function selectDuration(minutes) {
+            state.durationMinutes = minutes;
+            document.getElementById('custom-minutes').value = minutes;
+            updateDurationButtonsUI(minutes);
+        }
+
+        function handleCustomMinuteInput(val) {
+            let parsed = parseInt(val, 10);
+            if (isNaN(parsed) || parsed < 1) parsed = 1;
+            if (parsed > 120) parsed = 120;
+            state.durationMinutes = parsed;
+            updateDurationButtonsUI(parsed);
+        }
+
+        function updateDurationButtonsUI(activeMin) {
+            const buttons = document.querySelectorAll('.dur-btn');
+            buttons.forEach(btn => {
+                const btnMin = parseInt(btn.getAttribute('data-min'), 10);
+                if (btnMin === activeMin) {
+                    btn.className = 'dur-btn py-2.5 rounded-xl bg-[#fde047] border-2 border-[#fde047] text-sm font-extrabold text-[#003b33] shadow transition cursor-pointer';
+                } else {
+                    btn.className = 'dur-btn py-2.5 rounded-xl bg-[#005a4e] border border-teal-300/25 text-sm font-semibold text-white hover:border-[#fde047]/60 transition cursor-pointer';
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MANAJEMEN NAVIGASI LAYAR & MODAL
+         * ============================================================================
+         */
+        function showScreen(screenId) {
+            ['screen-setup', 'screen-test', 'screen-result', 'screen-history'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        function openModal(title, message, onConfirmCallback) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = function () {
+                closeModal();
+                if (typeof onConfirmCallback === 'function') onConfirmCallback();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * LOGIKA UTAMA TES SANDI ANGKA
+         * ============================================================================
+         */
+        function startTest() {
+            // Validasi input menit bebas sebelum mulai
+            const inputVal = parseInt(document.getElementById('custom-minutes').value, 10);
+            if (!isNaN(inputVal) && inputVal >= 1 && inputVal <= 120) {
+                state.durationMinutes = inputVal;
+            }
+
+            // Pastikan kunci sandi diacak ulang setiap kali sesi dimulai jika mode 'random'
+            if (state.keyMode === 'random') {
+                buildCipherMap(shuffleArray(STANDARD_SYMBOLS));
+                document.getElementById('test-mode-badge').textContent = 'Kunci Acak';
+            } else {
+                buildCipherMap(STANDARD_SYMBOLS);
+                document.getElementById('test-mode-badge').textContent = 'Kunci Standar';
+            }
+
+            // Render tabel kunci di layar tes
+            renderCipherTable('cipher-legend');
+
+            // Reset statistik sesi
+            state.totalDurationSec = state.durationMinutes * 60;
+            state.remainingSec = state.totalDurationSec;
+            state.startTimeMs = Date.now();
+            state.isRunning = true;
+
+            state.currentQuestionNum = 1;
+            state.answeredCount = 0;
+            state.correctCount = 0;
+            state.wrongCount = 0;
+
+            // Tentukan durasi per segmen (15 detik untuk tes >= 3 menit, atau 5-10 detik jika 1-2 menit agar grafik tetap kaya titik)
+            if (state.durationMinutes === 1) {
+                state.segmentSec = 5; // 12 segmen
+            } else if (state.durationMinutes === 2) {
+                state.segmentSec = 10; // 12 segmen
+            } else {
+                state.segmentSec = 15; // Standar 15 detik seperti referensi gambar (40 segmen untuk 10 menit)
+            }
+
+            const totalSegments = Math.ceil(state.totalDurationSec / state.segmentSec);
+            state.segments = Array.from({ length: totalSegments }, (_, i) => ({
+                index: i + 1,
+                correct: 0,
+                wrong: 0
+            }));
+
+            updateTestCountersUI();
+            updateTimerDisplay(state.remainingSec);
+            generateNextQuestion();
+            showScreen('screen-test');
+
+            // Jalankan hitung mundur
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                const elapsedSec = Math.floor((Date.now() - state.startTimeMs) / 1000);
+                const rem = Math.max(0, state.totalDurationSec - elapsedSec);
+                state.remainingSec = rem;
+                updateTimerDisplay(rem);
+
+                if (rem <= 0) {
+                    finishTest(false);
+                }
+            }, 250);
+        }
+
+        function updateTimerDisplay(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const timerEl = document.getElementById('timer-display');
+            timerEl.textContent = formatted;
+
+            // Peringatan warna oranye saat sisa waktu <= 10 detik
+            if (seconds <= 10 && seconds > 0) {
+                timerEl.classList.remove('text-[#fde047]');
+                timerEl.classList.add('text-[#fb923c]');
+            } else {
+                timerEl.classList.remove('text-[#fb923c]');
+                timerEl.classList.add('text-[#fde047]');
+            }
+        }
+
+        function generateNextQuestion() {
+            let d1, d2, s1, s2;
+            // Hindari kemunculan pasangan simbol yang persis sama berturut-turut
+            do {
+                d1 = Math.floor(Math.random() * 10);
+                d2 = Math.floor(Math.random() * 10);
+                s1 = state.activeSymbols[d1];
+                s2 = state.activeSymbols[d2];
+            } while (s1 === state.symA && s2 === state.symB);
+
+            state.symA = s1;
+            state.symB = s2;
+            state.expectedAnswer = (d1 + d2) % 10;
+
+            document.getElementById('sym-a').textContent = s1;
+            document.getElementById('sym-b').textContent = s2;
+            document.getElementById('answer-digit').textContent = '';
+        }
+
+        function handleDigitInput(digit) {
+            if (!state.isRunning) return;
+
+            const isCorrect = (digit === state.expectedAnswer);
+            const answerBox = document.getElementById('answer-box');
+            const answerDigitEl = document.getElementById('answer-digit');
+
+            answerDigitEl.textContent = digit;
+
+            // Tentukan indeks segmen waktu saat ini
+            const elapsedSec = Math.min(
+                state.totalDurationSec - 0.001,
+                Math.max(0, (Date.now() - state.startTimeMs) / 1000)
+            );
+            const segIdx = Math.min(
+                state.segments.length - 1,
+                Math.floor(elapsedSec / state.segmentSec)
+            );
+
+            state.answeredCount++;
+            if (isCorrect) {
+                state.correctCount++;
+                state.segments[segIdx].correct++;
+                answerBox.classList.remove('flash-correct', 'flash-wrong');
+                void answerBox.offsetWidth; // trigger reflow
+                answerBox.classList.add('flash-correct');
+            } else {
+                state.wrongCount++;
+                state.segments[segIdx].wrong++;
+                answerBox.classList.remove('flash-correct', 'flash-wrong');
+                void answerBox.offsetWidth;
+                answerBox.classList.add('flash-wrong');
+            }
+
+            state.currentQuestionNum++;
+            updateTestCountersUI();
+
+            // Langsung lanjut ke soal berikutnya secara responsif
+            setTimeout(() => {
+                if (state.isRunning) {
+                    generateNextQuestion();
+                }
+            }, 70);
+        }
+
+        function updateTestCountersUI() {
+            document.getElementById('question-counter').textContent = `Soal ke-${state.currentQuestionNum}`;
+            document.getElementById('answered-count').textContent = state.answeredCount;
+            document.getElementById('live-correct-count').textContent = state.correctCount;
+        }
+
+        // Dukungan Keyboard Fisik (Angka 0-9)
+        document.addEventListener('keydown', function (e) {
+            if (!state.isRunning) return;
+            if (e.key >= '0' && e.key <= '9') {
+                const num = parseInt(e.key, 10);
+                const btn = document.querySelector(`.numpad-btn[data-key="${num}"]`);
+                if (btn) {
+                    btn.classList.add('active-key');
+                    setTimeout(() => btn.classList.remove('active-key'), 100);
+                }
+                handleDigitInput(num);
+            }
+        });
+
+        function confirmStopTest() {
+            openModal(
+                'Akhiri Sesi Tes?',
+                'Tes akan dihentikan sekarang dan hasil pengerjaan Anda akan langsung ditampilkan di grafik statistik.',
+                () => finishTest(true)
+            );
+        }
+
+        function finishTest(stoppedManually) {
+            if (!state.isRunning) return;
+            state.isRunning = false;
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+
+            const actualElapsedSec = stoppedManually
+                ? Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000))
+                : state.totalDurationSec;
+
+            // Potong segmen kosong di akhir jika dihentikan manual jauh lebih awal
+            let usedSegments = state.segments;
+            if (stoppedManually) {
+                const activeSegCount = Math.max(1, Math.ceil(actualElapsedSec / state.segmentSec));
+                usedSegments = state.segments.slice(0, activeSegCount);
+            }
+
+            const sessionData = buildSessionStatistics({
+                timestamp: formatTimestamp(new Date()),
+                keyMode: state.keyMode,
+                plannedMinutes: state.durationMinutes,
+                actualElapsedSec: actualElapsedSec,
+                segmentSec: state.segmentSec,
+                segments: usedSegments,
+                totalCorrect: state.correctCount,
+                totalWrong: state.wrongCount
+            });
+
+            saveSessionToHistory(sessionData);
+            displaySessionStatistics(sessionData);
+        }
+
+        /**
+         * ============================================================================
+         * PERHITUNGAN METRIK PSIKOTES (KECEPATAN, KETELITIAN, KESTABILAN, KETAHANAN)
+         * ============================================================================
+         */
+        function getQualitativeLabel(score) {
+            if (score >= 85) return '(Sangat Tinggi)';
+            if (score >= 70) return '(Cukup Tinggi)';
+            if (score >= 55) return '(Sedang)';
+            if (score >= 40) return '(Agak Rendah)';
+            return '(Rendah)';
+        }
+
+        function buildSessionStatistics(raw) {
+            const totalAnswered = raw.totalCorrect + raw.totalWrong;
+            const elapsedMinutes = Math.max(raw.actualElapsedSec / 60, 1 / 60);
+            const answersPerMin = totalAnswered / elapsedMinutes;
+
+            // 1. Skor Kecepatan (Benchmark standar psikotes sandi angka ~55-75 soal/menit = skor 70-90)
+            let speedScore = Math.min(100, Math.max(0, (answersPerMin / 75) * 85));
+            if (totalAnswered === 0) speedScore = 0;
+
+            // 2. Skor Ketelitian (Dipengaruhi rasio kesalahan & jumlah salah)
+            const accuracyPct = totalAnswered > 0 ? (raw.totalCorrect / totalAnswered) * 100 : 0;
+            let precisionScore = totalAnswered > 0
+                ? Math.max(0, Math.min(100, 100 - (raw.totalWrong * 3.8)))
+                : 0;
+
+            // 3. Skor Kestabilan (Berdasarkan simpangan baku / konsistensi jumlah benar antar segmen)
+            const segCorrects = raw.segments.map(s => s.correct);
+            let stabilityScore = 0;
+            if (segCorrects.length > 1 && totalAnswered > 0) {
+                const mean = segCorrects.reduce((a, b) => a + b, 0) / segCorrects.length;
+                if (mean > 0) {
+                    const variance = segCorrects.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / segCorrects.length;
+                    const stdDev = Math.sqrt(variance);
+                    const cv = stdDev / mean; // Koefisien variasi
+                    stabilityScore = Math.max(0, Math.min(100, (1 - cv * 0.85) * 100));
+                }
+            } else if (totalAnswered > 0) {
+                stabilityScore = 75;
+            }
+
+            // 4. Skor Ketahanan (Perbandingan performa sepertiga akhir dibanding sepertiga awal)
+            let enduranceScore = 0;
+            if (segCorrects.length >= 3 && totalAnswered > 0) {
+                const third = Math.max(1, Math.floor(segCorrects.length / 3));
+                const firstPart = segCorrects.slice(0, third);
+                const lastPart = segCorrects.slice(-third);
+                const avgFirst = firstPart.reduce((a, b) => a + b, 0) / firstPart.length;
+                const avgLast = lastPart.reduce((a, b) => a + b, 0) / lastPart.length;
+
+                if (avgFirst > 0) {
+                    const ratio = avgLast / avgFirst;
+                    enduranceScore = Math.max(0, Math.min(100, ratio * 72));
+                } else {
+                    enduranceScore = avgLast > 0 ? 80 : 0;
+                }
+            } else if (totalAnswered > 0) {
+                enduranceScore = 70;
+            }
+
+            const aggregateScore = (speedScore + precisionScore + stabilityScore + enduranceScore) / 4;
+
+            return {
+                ...raw,
+                totalAnswered,
+                answersPerMin: Number(answersPerMin.toFixed(1)),
+                accuracyPct: Number(accuracyPct.toFixed(2)),
+                speedScore: Number(speedScore.toFixed(1)),
+                precisionScore: Number(precisionScore.toFixed(1)),
+                stabilityScore: Number(stabilityScore.toFixed(1)),
+                enduranceScore: Number(enduranceScore.toFixed(1)),
+                aggregateScore: Number(aggregateScore.toFixed(2))
+            };
+        }
+
+        function formatTimestamp(dateObj) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+        }
+
+        /**
+         * ============================================================================
+         * RENDER LAYAR STATISTIK & GRAFIK GARIS (CANVAS)
+         * ============================================================================
+         */
+        function displaySessionStatistics(data) {
+            state.viewedSession = data;
+
+            document.getElementById('stat-timestamp').textContent = data.timestamp;
+            document.getElementById('stat-key-mode').textContent = data.keyMode === 'random' ? 'Kunci Acak' : 'Kunci Standar';
+
+            document.getElementById('stat-total-correct').textContent = data.totalCorrect;
+            document.getElementById('stat-total-wrong').textContent = data.totalWrong;
+
+            // Format durasi
+            if (data.actualElapsedSec === data.plannedMinutes * 60) {
+                document.getElementById('stat-duration-text').textContent = `${data.plannedMinutes} menit`;
+            } else {
+                const m = Math.floor(data.actualElapsedSec / 60);
+                const s = data.actualElapsedSec % 60;
+                document.getElementById('stat-duration-text').textContent = m > 0 ? `${m} menit ${s} detik` : `${s} detik`;
+            }
+
+            document.getElementById('stat-segment-sec').textContent = `${data.segmentSec} detik`;
+
+            document.getElementById('stat-speed').textContent = data.speedScore.toFixed(1);
+            document.getElementById('stat-speed-label').textContent = getQualitativeLabel(data.speedScore);
+
+            document.getElementById('stat-precision').textContent = data.precisionScore.toFixed(1);
+            document.getElementById('stat-precision-label').textContent = getQualitativeLabel(data.precisionScore);
+
+            document.getElementById('stat-stability').textContent = data.stabilityScore.toFixed(1);
+            document.getElementById('stat-stability-label').textContent = getQualitativeLabel(data.stabilityScore);
+
+            document.getElementById('stat-endurance').textContent = data.enduranceScore.toFixed(1);
+            document.getElementById('stat-endurance-label').textContent = getQualitativeLabel(data.enduranceScore);
+
+            document.getElementById('stat-aggregate').textContent = data.aggregateScore.toFixed(2);
+            document.getElementById('stat-accuracy').textContent = data.accuracyPct.toFixed(2);
+
+            document.getElementById('chart-tooltip').classList.add('hidden');
+            showScreen('screen-result');
+
+            // Gambar grafik setelah container tampil agar dimensi akurat
+            requestAnimationFrame(() => {
+                drawPerformanceChart(data);
+            });
+        }
+
+        function drawPerformanceChart(data) {
+            const canvas = document.getElementById('performance-chart');
+            const container = document.getElementById('chart-container');
+            if (!canvas || !container) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            const width = rect.width || 380;
+            const height = rect.height || 260;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, width, height);
+
+            const padLeft = 28;
+            const padRight = 14;
+            const padTop = 14;
+            const padBottom = 24;
+
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            // Siapkan titik data mulai dari titik asal (0,0) seperti grafik pada gambar referensi
+            const segments = data.segments || [];
+            const maxValInData = Math.max(
+                4,
+                ...segments.map(s => Math.max(s.correct, s.wrong))
+            );
+            // Skala Y kelipatan genap (2, 4, 6, ... 18 atau lebih)
+            const yMax = Math.ceil((maxValInData + 1) / 2) * 2;
+            const yStep = yMax <= 20 ? 2 : Math.ceil(yMax / 10 / 2) * 2;
+
+            const totalPoints = segments.length; // indeks 0 adalah titik 0, indeks 1..N adalah segmen 1..N
+            const xMaxSlots = Math.max(totalPoints, 3);
+
+            const getX = (idx) => padLeft + (idx / xMaxSlots) * plotW;
+            const getY = (val) => padTop + plotH - (val / yMax) * plotH;
+
+            // 1. Gambar Garis Grid Horizontal & Label Sumbu Y
+            ctx.font = '11px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            for (let yVal = 0; yVal <= yMax; yVal += 1) {
+                const yPos = getY(yVal);
+                const isMajor = (yVal % yStep === 0);
+
+                ctx.beginPath();
+                ctx.moveTo(padLeft, yPos);
+                ctx.lineTo(width - padRight, yPos);
+                ctx.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                if (isMajor) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fillText(String(yVal), padLeft - 6, yPos);
+                }
+            }
+
+            // 2. Gambar Garis Sumbu Utama (Kiri & Bawah)
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop - 4);
+            ctx.lineTo(padLeft, padTop + plotH);
+            ctx.lineTo(width - padRight, padTop + plotH);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // 3. Label Sumbu X (kelipatan 3 seperti gambar referensi: 3, 6, 9, 12, ...)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            const xLabelStep = totalPoints > 45 ? 6 : (totalPoints > 15 ? 3 : 1);
+            for (let i = xLabelStep; i <= totalPoints; i += xLabelStep) {
+                const xPos = getX(i);
+                ctx.fillText(String(i), xPos, padTop + plotH + 6);
+            }
+
+            // Susun koordinat untuk kurva Benar & Salah (termasuk titik awal 0,0)
+            const correctCoords = [{ x: getX(0), y: getY(0), seg: 0, val: 0 }];
+            const wrongCoords = [{ x: getX(0), y: getY(0), seg: 0, val: 0 }];
+
+            state.chartPointsCache = [];
+
+            segments.forEach((seg, idx) => {
+                const segNum = idx + 1;
+                const cx = getX(segNum);
+                const cyCorrect = getY(seg.correct);
+                const cyWrong = getY(seg.wrong);
+
+                correctCoords.push({ x: cx, y: cyCorrect, seg: segNum, val: seg.correct });
+                wrongCoords.push({ x: cx, y: cyWrong, seg: segNum, val: seg.wrong });
+
+                state.chartPointsCache.push({
+                    x: cx,
+                    yCorrect: cyCorrect,
+                    yWrong: cyWrong,
+                    segNum,
+                    correct: seg.correct,
+                    wrong: seg.wrong,
+                    timeStart: idx * data.segmentSec,
+                    timeEnd: (idx + 1) * data.segmentSec
+                });
+            });
+
+            // Fungsi bantu menggambar kurva mulus (smooth monotone / catmull-rom)
+            function drawSmoothCurve(points, strokeColor, dotFillColor, dotStrokeColor) {
+                if (points.length < 2) return;
+
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+
+                for (let i = 0; i < points.length - 1; i++) {
+                    const p0 = points[i === 0 ? i : i - 1];
+                    const p1 = points[i];
+                    const p2 = points[i + 1];
+                    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+
+                    const cp1x = p1.x + (p2.x - p0.x) / 6;
+                    const cp1y = Math.min(padTop + plotH, Math.max(padTop, p1.y + (p2.y - p0.y) / 6));
+                    const cp2x = p2.x - (p3.x - p1.x) / 6;
+                    const cp2y = Math.min(padTop + plotH, Math.max(padTop, p2.y - (p3.y - p1.y) / 6));
+
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+                }
+
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 2.4;
+                ctx.stroke();
+
+                // Gambar titik-titik data (mulai segmen 1)
+                for (let i = 1; i < points.length; i++) {
+                    ctx.beginPath();
+                    ctx.arc(points[i].x, points[i].y, 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = dotFillColor;
+                    ctx.fill();
+                    if (dotStrokeColor) {
+                        ctx.strokeStyle = dotStrokeColor;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Gambar Kurva Benar (Kuning #fde047 dengan titik putih seperti gambar)
+            drawSmoothCurve(correctCoords, '#fde047', '#ffffff', '#fde047');
+
+            // Gambar Kurva Salah (Oranye #fb923c dengan titik kuning/oranye seperti gambar)
+            drawSmoothCurve(wrongCoords, '#fb923c', '#fde047', '#fb923c');
+        }
+
+        function setupChartInteraction() {
+            const canvas = document.getElementById('performance-chart');
+            const tooltip = document.getElementById('chart-tooltip');
+            if (!canvas || !tooltip) return;
+
+            const handlePointer = (clientX) => {
+                if (!state.chartPointsCache || state.chartPointsCache.length === 0) return;
+                const rect = canvas.getBoundingClientRect();
+                const relX = clientX - rect.left;
+
+                let nearest = null;
+                let minDist = Infinity;
+                state.chartPointsCache.forEach(pt => {
+                    const d = Math.abs(pt.x - relX);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearest = pt;
+                    }
+                });
+
+                if (nearest && minDist <= 28) {
+                    tooltip.innerHTML = `
+                        <div class="font-bold text-[#fde047]">Segmen ${nearest.segNum} (${nearest.timeStart}s - ${nearest.timeEnd}s)</div>
+                        <div>Benar: <strong class="text-white">${nearest.correct}</strong> • Salah: <strong class="text-[#fb923c]">${nearest.wrong}</strong></div>
+                    `;
+                    tooltip.classList.remove('hidden');
+                    const leftPos = Math.min(rect.width - 155, Math.max(8, nearest.x - 70));
+                    tooltip.style.left = `${leftPos}px`;
+                    tooltip.style.top = `8px`;
+                } else {
+                    tooltip.classList.add('hidden');
+                }
+            };
+
+            canvas.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+            }, { passive: true });
+            canvas.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('screen-result').classList.contains('hidden') && state.viewedSession) {
+                drawPerformanceChart(state.viewedSession);
+            }
+        });
+
+        /**
+         * ============================================================================
+         * PENYIMPANAN & TAMPILAN RIWAYAT STATISTIK (LOCALSTORAGE)
+         * ============================================================================
+         */
+        function getHistoryList() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSessionToHistory(sessionData) {
+            try {
+                const list = getHistoryList();
+                list.unshift(sessionData);
+                // Simpan maksimal 30 sesi terakhir
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+            } catch (e) {
+                // Abaikan jika storage penuh
+            }
+        }
+
+        function openHistoryScreen() {
+            const list = getHistoryList();
+            const container = document.getElementById('history-list-container');
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#005a4e] border border-teal-300/20 rounded-2xl p-6 text-center mt-6">
+                        <div class="text-3xl mb-2">📊</div>
+                        <h3 class="text-sm font-bold text-white">Belum Ada Riwayat Tes</h3>
+                        <p class="text-xs text-teal-100/80 mt-1 leading-relaxed">
+                            Selesaikan minimal satu sesi Tes Sandi Angka untuk melihat grafik kecepatan, ketelitian, kestabilan, dan ketahanan Anda.
+                        </p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = list.map((item, idx) => `
+                    <div onclick="viewHistoryItem(${idx})"
+                        class="bg-[#005a4e] hover:bg-[#004d40] border border-teal-300/25 rounded-2xl p-3.5 transition cursor-pointer shadow-sm">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-mono text-xs text-teal-100">${item.timestamp}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#00463d] text-[#fde047]">
+                                ${item.keyMode === 'random' ? 'Kunci Acak' : 'Kunci Standar'} • ${item.plannedMinutes} Mnt
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <div>
+                                <span class="text-white font-semibold">Benar: <strong class="text-[#fde047]">${item.totalCorrect}</strong></span>
+                                <span class="mx-1.5 text-teal-300/40">|</span>
+                                <span class="text-white">Salah: <strong class="text-[#fb923c]">${item.totalWrong}</strong></span>
+                            </div>
+                            <div class="font-mono text-xs font-bold text-white">
+                                Agregat: <span class="text-[#fde047]">${item.aggregateScore.toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            showScreen('screen-history');
+        }
+
+        function viewHistoryItem(index) {
+            const list = getHistoryList();
+            if (list[index]) {
+                displaySessionStatistics(list[index]);
+            }
+        }
+
+        function confirmClearHistory() {
+            const list = getHistoryList();
+            if (list.length === 0) return;
+
+            openModal(
+                'Hapus Semua Riwayat?',
+                'Seluruh catatan grafik dan statistik tes yang tersimpan akan dihapus permanen.',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    openHistoryScreen();
+                }
+            );
+        }
+
+        /**
+         * ============================================================================
+         * NAVIGASI ULANG TES & KEMBALI KE MENU
+         * ============================================================================
+         */
+        function restartSameSettings() {
+            startTest();
+        }
+
+        function backToSetup() {
+            state.isRunning = false;
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+            // Perbarui pratinjau kunci di menu awal
+            if (state.keyMode === 'random') {
+                buildCipherMap(shuffleArray(STANDARD_SYMBOLS));
+            } else {
+                buildCipherMap(STANDARD_SYMBOLS);
+            }
+            renderCipherTable('setup-cipher-preview');
+            showScreen('screen-setup');
+        }
+    </script>
+</body>
+</html>
